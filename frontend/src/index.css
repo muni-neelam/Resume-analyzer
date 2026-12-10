@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Trebuchet MS', Arial, sans-serif, Georgia, 'Times New Roman', Times, serif, Inter, Arial, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
