@@ -17,7 +17,13 @@ router = APIRouter(
 
 
 class PDFGenerationRequest(BaseModel):
-    template: Literal["modern", "classic"] = "modern"
+    template: Literal[
+        "modern",
+        "classic",
+        "executive",
+        "minimalist",
+        "creative",
+    ] = "modern"
 
 
 @router.post("/{resume_id}")

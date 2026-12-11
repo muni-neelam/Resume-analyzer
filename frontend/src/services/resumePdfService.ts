@@ -1,7 +1,12 @@
 
 import api from "./api";
 
-export type ResumeTemplate = "modern" | "classic";
+export type ResumeTemplate =
+  | "modern"
+  | "classic"
+  | "executive"
+  | "minimalist"
+  | "creative";
 
 export const generateResumePDF = async (
   resumeId: string,

@@ -12,7 +12,82 @@ from reportlab.platypus import (
     Spacer,
     HRFlowable,
     KeepTogether,
+    Table,
+    TableStyle,
 )
+
+TEMPLATE_THEMES = {
+    "modern": {
+        "primary": "#2563EB",
+        "secondary": "#1E40AF",
+        "muted": "#555555",
+        "divider": "#D1D5DB",
+        "font": "Helvetica",
+        "bold_font": "Helvetica-Bold",
+        "center_header": True,
+        "header_bg": None,
+        "header_text": "#2563EB",
+        "header_subtext": "#555555",
+        "show_rules": True,
+        "right_align_dates": False,
+    },
+    "classic": {
+        "primary": "#222222",
+        "secondary": "#111111",
+        "muted": "#555555",
+        "divider": "#9CA3AF",
+        "font": "Helvetica",
+        "bold_font": "Helvetica-Bold",
+        "center_header": False,
+        "header_bg": None,
+        "header_text": "#222222",
+        "header_subtext": "#555555",
+        "show_rules": False,
+        "right_align_dates": False,
+    },
+    "executive": {
+        "primary": "#0F172A",
+        "secondary": "#B45309",
+        "muted": "#475569",
+        "divider": "#D97706",
+        "font": "Helvetica",
+        "bold_font": "Helvetica-Bold",
+        "center_header": False,
+        "header_bg": "#0F172A",
+        "header_text": "#FFFFFF",
+        "header_subtext": "#CBD5E1",
+        "show_rules": True,
+        "right_align_dates": True,
+    },
+    "minimalist": {
+        "primary": "#0F766E",
+        "secondary": "#1E293B",
+        "muted": "#64748B",
+        "divider": "#CCFBF1",
+        "font": "Times-Roman",
+        "bold_font": "Times-Bold",
+        "center_header": False,
+        "header_bg": None,
+        "header_text": "#0F172A",
+        "header_subtext": "#64748B",
+        "show_rules": True,
+        "right_align_dates": True,
+    },
+    "creative": {
+        "primary": "#4F46E5",
+        "secondary": "#4338CA",
+        "muted": "#475569",
+        "divider": "#C7D2FE",
+        "font": "Helvetica",
+        "bold_font": "Helvetica-Bold",
+        "center_header": False,
+        "header_bg": "#EEF2FF",
+        "header_text": "#312E81",
+        "header_subtext": "#4338CA",
+        "show_rules": True,
+        "right_align_dates": True,
+    },
+}
 
 
 class ResumePDFService:
@@ -74,8 +149,10 @@ class ResumePDFService:
         template: str = "modern"
     ) -> BytesIO:
 
-        if template not in {"modern", "classic"}:
+        if template not in TEMPLATE_THEMES:
             raise ValueError("Unsupported resume template")
+
+        theme = TEMPLATE_THEMES[template]
 
         buffer = BytesIO()
 
@@ -84,59 +161,75 @@ class ResumePDFService:
             pagesize=A4,
             rightMargin=18 * mm,
             leftMargin=18 * mm,
-            topMargin=18 * mm,
-            bottomMargin=18 * mm,
+            topMargin=16 * mm,
+            bottomMargin=16 * mm,
             title="Professional Resume",
             author="Resume Analyzer",
         )
 
         styles = getSampleStyleSheet()
 
-        modern = template == "modern"
-
-        heading_color = (
-            colors.HexColor("#2563EB")
-            if modern
-            else colors.HexColor("#222222")
-        )
+        heading_color = colors.HexColor(theme["primary"])
+        accent_color = colors.HexColor(theme["secondary"])
+        muted_color = colors.HexColor(theme["muted"])
+        divider_color = colors.HexColor(theme["divider"])
+        base_font = theme["font"]
+        bold_font = theme["bold_font"]
+        header_align = TA_CENTER if theme["center_header"] else TA_LEFT
 
         name_style = ParagraphStyle(
             "CandidateName",
             parent=styles["Title"],
-            fontName="Helvetica-Bold",
-            fontSize=23 if modern else 21,
+            fontName=bold_font,
+            fontSize=23 if template in {"modern", "executive"} else 21,
             leading=28,
-            alignment=TA_CENTER if modern else TA_LEFT,
-            textColor=heading_color,
-            spaceAfter=5,
+            alignment=header_align,
+            textColor=colors.HexColor(theme["header_text"]),
+            spaceAfter=4,
         )
 
         contact_style = ParagraphStyle(
             "Contact",
             parent=styles["Normal"],
+            fontName=base_font,
             fontSize=9,
             leading=14,
-            alignment=TA_CENTER if modern else TA_LEFT,
-            textColor=colors.HexColor("#555555"),
+            alignment=header_align,
+            textColor=colors.HexColor(theme["header_subtext"]),
         )
 
         section_style = ParagraphStyle(
             "SectionHeading",
             parent=styles["Heading2"],
-            fontName="Helvetica-Bold",
-            fontSize=12,
+            fontName=bold_font,
+            fontSize=11.5,
             leading=16,
             textColor=heading_color,
             spaceBefore=12,
-            spaceAfter=5,
+            spaceAfter=4,
         )
 
         body_style = ParagraphStyle(
             "ResumeBody",
             parent=styles["BodyText"],
+            fontName=base_font,
             fontSize=9.5,
             leading=14,
+            textColor=colors.HexColor("#1F2937"),
             spaceAfter=4,
+        )
+
+        muted_body_style = ParagraphStyle(
+            "MutedBody",
+            parent=body_style,
+            fontSize=9,
+            textColor=muted_color,
+        )
+
+        date_right_style = ParagraphStyle(
+            "DateRight",
+            parent=muted_body_style,
+            alignment=2,  # TA_RIGHT
         )
 
         bullet_style = ParagraphStyle(
@@ -151,8 +244,9 @@ class ResumePDFService:
         subheading_style = ParagraphStyle(
             "Subheading",
             parent=body_style,
-            fontName="Helvetica-Bold",
+            fontName=bold_font,
             fontSize=10,
+            textColor=colors.HexColor("#111827"),
             spaceBefore=4,
             spaceAfter=2,
         )
@@ -162,8 +256,6 @@ class ResumePDFService:
         personal = resume_data.get("personal_information") or {}
 
         name = personal.get("name") or "Candidate Name"
-
-        story.append(Paragraph(escape(str(name)), name_style))
 
         contact_fields = [
             personal.get("email"),
@@ -180,33 +272,82 @@ class ResumePDFService:
             if value
         )
 
-        if contact:
-            story.append(Paragraph(contact, contact_style))
+        if theme["header_bg"]:
+            header_rows = [[Paragraph(escape(str(name)), name_style)]]
+            if contact:
+                header_rows.append([Paragraph(contact, contact_style)])
 
-        story.append(Spacer(1, 8))
-
-        if modern:
-            story.append(
-                HRFlowable(
-                    width="100%",
-                    thickness=1.2,
-                    color=heading_color,
-                    spaceAfter=5
-                )
+            header_table = Table(
+                header_rows,
+                colWidths=[document.width],
             )
+            header_styles = [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(theme["header_bg"])),
+                ("LEFTPADDING", (0, 0), (-1, -1), 14),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 14),
+                ("TOPPADDING", (0, 0), (-1, 0), 14),
+                ("BOTTOMPADDING", (0, -1), (-1, -1), 12),
+            ]
+            if template == "executive":
+                header_styles.append(("LINEBELOW", (0, -1), (-1, -1), 2.5, accent_color))
+            elif template == "creative":
+                header_styles.append(("LINEBEFORE", (0, 0), (0, -1), 4, heading_color))
+
+            header_table.setStyle(TableStyle(header_styles))
+            story.append(header_table)
+            story.append(Spacer(1, 10))
+        else:
+            story.append(Paragraph(escape(str(name)), name_style))
+            if contact:
+                story.append(Paragraph(contact, contact_style))
+            story.append(Spacer(1, 8))
+            if theme["show_rules"]:
+                story.append(
+                    HRFlowable(
+                        width="100%",
+                        thickness=1.5 if template == "minimalist" else 1.2,
+                        color=heading_color,
+                        spaceAfter=5
+                    )
+                )
 
         def add_section(title: str):
             story.append(Paragraph(escape(title.upper()), section_style))
 
-            if modern:
+            if theme["show_rules"]:
                 story.append(
                     HRFlowable(
                         width="100%",
-                        thickness=0.5,
-                        color=colors.HexColor("#D1D5DB"),
+                        thickness=0.8 if template == "executive" else 0.6,
+                        color=divider_color,
                         spaceAfter=6
                     )
                 )
+
+        def add_heading_with_dates(heading_text: str, dates_text: str, target: list):
+            if theme["right_align_dates"] and heading_text and dates_text:
+                row_table = Table(
+                    [[
+                        Paragraph(heading_text, subheading_style),
+                        Paragraph(dates_text, date_right_style),
+                    ]],
+                    colWidths=[document.width * 0.72, document.width * 0.28],
+                )
+                row_table.setStyle(
+                    TableStyle([
+                        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                        ("TOPPADDING", (0, 0), (-1, -1), 2),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ])
+                )
+                target.append(row_table)
+            else:
+                if heading_text:
+                    target.append(Paragraph(heading_text, subheading_style))
+                if dates_text:
+                    target.append(Paragraph(dates_text, muted_body_style))
 
         def add_bullet(text: str):
             if text:
@@ -263,15 +404,7 @@ class ResumePDFService:
 
                 block = []
 
-                if heading:
-                    block.append(
-                        Paragraph(heading, subheading_style)
-                    )
-
-                if dates:
-                    block.append(
-                        Paragraph(dates, body_style)
-                    )
+                add_heading_with_dates(heading, dates, block)
 
                 descriptions = item.get("description") or []
 
@@ -356,19 +489,6 @@ class ResumePDFService:
                     if value
                 )
 
-                if degree:
-                    story.append(
-                        Paragraph(degree, subheading_style)
-                    )
-
-                if item.get("institution"):
-                    story.append(
-                        Paragraph(
-                            escape(str(item["institution"])),
-                            body_style
-                        )
-                    )
-
                 years = " - ".join(
                     escape(str(value))
                     for value in [
@@ -378,9 +498,17 @@ class ResumePDFService:
                     if value
                 )
 
-                if years:
+                edu_block = []
+                add_heading_with_dates(degree, years, edu_block)
+                for el in edu_block:
+                    story.append(el)
+
+                if item.get("institution"):
                     story.append(
-                        Paragraph(years, body_style)
+                        Paragraph(
+                            escape(str(item["institution"])),
+                            muted_body_style
+                        )
                     )
 
         # Certifications
