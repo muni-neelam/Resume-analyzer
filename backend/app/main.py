@@ -1,7 +1,8 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.database.mongodb import MongoDB
@@ -33,13 +34,36 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+allowed_origins = list(
+    dict.fromkeys([
+        settings.FRONTEND_URL.rstrip("/"),
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+    ])
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL],
+    allow_origins=allowed_origins,
+    allow_origin_regex=(
+        r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
+        if settings.DEBUG
+        else None
+    ),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error. Please try again."}
+    )
 
 app.include_router(health_router)
 app.include_router(resume_router)

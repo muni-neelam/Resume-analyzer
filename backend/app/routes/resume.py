@@ -118,21 +118,27 @@ async def upload_resume(
         )
 
     # Store resume information in MongoDB
-    database = get_database()
+    try:
+        database = get_database()
 
-    resume_document = {
-        "filename": filename,
-        "file_type": file_type,
-        "file_size": len(file_bytes),
-        "page_count": parsed_data["page_count"],
-        "extracted_text": extracted_text,
-        "character_count": len(extracted_text),
-        "created_at": datetime.now(timezone.utc)
-    }
+        resume_document = {
+            "filename": filename,
+            "file_type": file_type,
+            "file_size": len(file_bytes),
+            "page_count": parsed_data["page_count"],
+            "extracted_text": extracted_text,
+            "character_count": len(extracted_text),
+            "created_at": datetime.now(timezone.utc)
+        }
 
-    result = await database.resumes.insert_one(
-        resume_document
-    )
+        result = await database.resumes.insert_one(
+            resume_document
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to save resume to database. Please check MongoDB connection."
+        ) from exc
 
     return {
         "success": True,
