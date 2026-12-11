@@ -607,13 +607,19 @@ export default function Dashboard() {
 
         {/* Upload Section (hidden once a result is shown) */}
         {stage !== "done" && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-10">
+          <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-md shadow-slate-200/50 md:p-10">
             <div className="mb-6 text-center">
-              <h2 className="text-2xl font-semibold text-slate-900">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                <Sparkles className="h-3.5 w-3.5" />
+                AI-Powered Career Toolkit
+              </span>
+              <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                 Upload Your Resume
               </h2>
-              <p className="mt-2 text-slate-500">
-                Upload your resume to extract and analyze its content.
+              <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500">
+                Extract structured details, score your resume quality, match
+                against job descriptions, rewrite sections, and export a
+                formatted PDF.
               </p>
             </div>
 
@@ -769,7 +775,7 @@ export default function Dashboard() {
 
         {/* Extraction Result */}
         {result && stats && (
-          <section className="rounded-2xl border border-green-200 bg-white p-6 shadow-sm md:p-8">
+          <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-md shadow-slate-200/50 md:p-8">
             {/* Result header */}
             <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -966,7 +972,7 @@ export default function Dashboard() {
                       {preparingPdf ? "Preparing..." : "Generate PDF"}
                     </p>
                     <p className="truncate text-xs text-slate-500">
-                      Export modern or classic
+                      5 resume templates
                     </p>
                   </div>
                 </div>
@@ -987,7 +993,7 @@ export default function Dashboard() {
             <div
               role="tablist"
               aria-label="Resume view sections"
-              className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3"
+              className="mb-6 flex flex-wrap gap-1.5 rounded-xl bg-slate-100/90 p-1.5"
             >
               <button
                 type="button"

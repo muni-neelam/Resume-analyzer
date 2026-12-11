@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { BriefcaseBusiness } from "lucide-react";
+import {
+  AlertCircle,
+  BriefcaseBusiness,
+  CheckCircle2,
+  Lightbulb,
+  Loader2,
+  Sparkles,
+  XCircle,
+} from "lucide-react";
 import { analyzeJobMatch } from "../services/jobMatchService";
 import type { JobMatchReport } from "../types/jobMatch";
 
@@ -65,76 +73,127 @@ export default function JobMatcher({ resumeId }: Props) {
       </div>
 
       <button
+        type="button"
         onClick={handleAnalyze}
         disabled={loading || jobDescription.trim().length < 50}
-        className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {loading ? "Analyzing..." : "Analyze Job Match"}
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Analyzing Match...
+          </>
+        ) : (
+          <>
+            <Sparkles className="h-4 w-4" />
+            Analyze Job Match
+          </>
+        )}
       </button>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3.5 text-sm text-red-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {report && (
-        <div className="space-y-5">
-          <div className="rounded-xl bg-blue-50 p-5">
-            <p className="text-sm text-gray-600">Job Match Score</p>
-            <h3 className="text-4xl font-bold text-blue-700">
-              {report.match_score}%
-            </h3>
-            <p className="font-medium">{report.rating}</p>
+        <div className="space-y-6 border-t border-slate-200 pt-6">
+          <div className="flex flex-col gap-4 rounded-2xl border border-blue-100 bg-linear-to-r from-blue-50 to-indigo-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                Job Match Score
+              </p>
+              <div className="mt-1 flex items-baseline gap-3">
+                <h3 className="text-4xl font-bold text-slate-900">
+                  {report.match_score}%
+                </h3>
+                <span className="rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white">
+                  {report.rating}
+                </span>
+              </div>
+            </div>
+            <div className="w-full sm:max-w-xs">
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/80">
+                <div
+                  className="h-full rounded-full bg-blue-600 transition-all"
+                  style={{ width: `${Math.min(100, Math.max(0, report.match_score))}%` }}
+                />
+              </div>
+            </div>
           </div>
 
-          <div>
-            <h3 className="font-semibold">Overall Assessment</h3>
-            <p className="mt-2 text-gray-600">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <h3 className="font-semibold text-slate-900">Overall Assessment</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
               {report.insights.overall_assessment}
             </p>
           </div>
 
-          <div>
-            <h3 className="font-semibold">Matching Skills</h3>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {report.insights.skill_analysis.matching_skills.map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-full bg-green-100 px-3 py-1 text-sm text-green-700"
-                >
-                  {skill}
-                </span>
-              ))}
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center gap-2 font-semibold text-slate-900">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <h3>Matching Skills</h3>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {report.insights.skill_analysis.matching_skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200/70"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center gap-2 font-semibold text-slate-900">
+                <XCircle className="h-4 w-4 text-rose-500" />
+                <h3>Missing Skills</h3>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {report.insights.skill_analysis.missing_skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700 ring-1 ring-rose-200/70"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div>
-            <h3 className="font-semibold">Missing Skills</h3>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {report.insights.skill_analysis.missing_skills.map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-full bg-red-100 px-3 py-1 text-sm text-red-700"
-                >
-                  {skill}
-                </span>
-              ))}
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center gap-2 font-semibold text-slate-900">
+                <Sparkles className="h-4 w-4 text-blue-600" />
+                <h3>Strengths</h3>
+              </div>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+                {report.insights.strengths.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
             </div>
-          </div>
 
-          <div>
-            <h3 className="font-semibold">Strengths</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              {report.insights.strengths.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">Recommendations</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              {report.insights.recommendations.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center gap-2 font-semibold text-slate-900">
+                <Lightbulb className="h-4 w-4 text-amber-500" />
+                <h3>Recommendations</h3>
+              </div>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+                {report.insights.recommendations.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       )}

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { AlertCircle, Download, FileDown, Loader2, Sparkles } from "lucide-react";
 import {
   generateResumePDF,
   type ResumeTemplate
@@ -224,26 +225,45 @@ export default function ResumePDFGenerator({ resumeId }: Props) {
         type="button"
         onClick={handleGenerate}
         disabled={loading}
-        className="rounded-lg bg-blue-600 px-5 py-3 text-white disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {loading ? "Generating PDF..." : "Generate Resume PDF"}
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Generating PDF...
+          </>
+        ) : (
+          <>
+            <Sparkles className="h-4 w-4" />
+            Generate Resume PDF
+          </>
+        )}
       </button>
 
       {error && (
-        <p className="text-sm text-red-600">{error}</p>
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3.5 text-sm text-red-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
       )}
 
       {pdfUrl && (
-        <div className="space-y-4">
-
+        <div className="space-y-4 border-t border-slate-200 pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-semibold">Resume Preview</h3>
+            <div className="flex items-center gap-2">
+              <FileDown className="h-5 w-5 text-slate-700" />
+              <h3 className="font-semibold text-slate-900">Resume Preview</h3>
+            </div>
 
             <button
               type="button"
               onClick={handleDownload}
-              className="rounded-lg bg-green-600 px-5 py-2 text-white"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
             >
+              <Download className="h-4 w-4" />
               Download PDF
             </button>
           </div>
@@ -251,9 +271,8 @@ export default function ResumePDFGenerator({ resumeId }: Props) {
           <iframe
             src={pdfUrl}
             title="Generated Resume Preview"
-            className="h-[750px] w-full rounded-lg border"
+            className="h-[750px] w-full rounded-xl border border-slate-200 shadow-xs"
           />
-
         </div>
       )}
 
